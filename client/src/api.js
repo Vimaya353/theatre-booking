@@ -11,3 +11,9 @@ export async function getMovie(id) {
     if(!res.ok) throw new Error("Movie not found");
     return res.json();
 }
+
+export async function getShowtimes(movieId) {
+  const res = await fetch(`${API_URL}/api/movies/${movieId}/showtimes`);
+  if (!res.ok) throw new Error("Could not load showtimes");
+  return res.json();
+}
