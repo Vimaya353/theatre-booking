@@ -138,3 +138,131 @@ button:disabled {
   font-size: 0.8rem;
   color: #9aa1b5;
 }
+
+.seat-page {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.screen-bar {
+  margin: 24px 0;
+  padding: 6px;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 6px;
+  color: #9aa1b5;
+  border-top: 4px solid #e5484d;
+  border-radius: 50% 50% 0 0 / 12px 12px 0 0;
+}
+
+.seat-map {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row-label {
+  width: 20px;
+  text-align: center;
+  color: #9aa1b5;
+  font-size: 0.85rem;
+}
+
+.seat,
+.seat-sample {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px 8px 4px 4px;
+  border: 1px solid #3a4157;
+  background: #262b3a;
+  color: #f2f2f2;
+  font-size: 0.8rem;
+}
+
+.seat.premium,
+.seat-sample.premium {
+  border-color: #d4a72c;
+}
+
+.seat.selected,
+.seat-sample.selected {
+  background: #e5484d;
+  border-color: #e5484d;
+}
+
+.seat.booked,
+.seat-sample.booked {
+  background: #12141b;
+  border-color: #1e2230;
+  color: #444b60;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin: 20px 0;
+  font-size: 0.85rem;
+  color: #9aa1b5;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seat-sample {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+}
+
+.summary {
+  padding: 16px;
+  background: #171a23;
+  border: 1px solid #262b3a;
+  border-radius: 12px;
+}
+
+.summary h2 {
+  margin-top: 0;
+}
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.booking-form input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #3a4157;
+  background: #0f1117;
+  color: #f2f2f2;
+  font-size: 1rem;
+}
+
+.ticket {
+  margin: 20px 0;
+  padding: 20px;
+  background: #171a23;
+  border: 1px dashed #e5484d;
+  border-radius: 12px;
+}

@@ -2,6 +2,8 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import moviesRouter from "./routes/movies.js";
+import showtimesRouter from "./routes/showtimes.js";
+import bookingsRouter from "./routes/bookings.js";
 
 const app = express();
 app.use(cors());
@@ -12,6 +14,8 @@ app.get("/",(req,res) => {
 });
 
 app.use("/api/movies",moviesRouter);
+app.use("/api/showtimes", showtimesRouter);
+app.use("/api/bookings", bookingsRouter);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT,() => {

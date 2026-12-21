@@ -1,6 +1,8 @@
 import { Routes, Route, Link } from "react-router-dom";
 import MoviesPage from "./pages/MoviesPage.jsx";
 import MovieDetailPage from "./pages/MovieDetailPage.jsx";
+import SeatSelectionPage from "./pages/SeatSelectionPage.jsx";
+import ConfirmationPage from "./pages/ConfirmationPage.jsx";
 
 export default function App() {
   return (
@@ -14,6 +16,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<MoviesPage />} />
           <Route path="/movies/:id" element={<MovieDetailPage />} />
+          <Route path="/showtimes/:id" element={<SeatSelectionPage />} />
+          <Route path="/confirmation" element={<ConfirmationPage />} />
         </Routes>
       </main>
     </>

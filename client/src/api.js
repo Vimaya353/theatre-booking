@@ -17,3 +17,26 @@ export async function getShowtimes(movieId) {
   if (!res.ok) throw new Error("Could not load showtimes");
   return res.json();
 }
+
+export async function getShowtime(id) {
+  const res = await fetch(`${API_URL}/api/showtimes/${id}`);
+  if (!res.ok) throw new Error("Showtime not found");
+  return res.json();
+}
+
+export async function getSeats(showtimeId) {
+  const res = await fetch(`${API_URL}/api/showtimes/${showtimeId}/seats`);
+  if (!res.ok) throw new Error("Could not load seats");
+  return res.json();
+}
+
+export async function createBooking(data) {
+  const res = await fetch(`${API_URL}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || "Booking failed");
+  return body;
+}
