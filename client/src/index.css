@@ -266,3 +266,100 @@ button:disabled {
   border: 1px dashed #e5484d;
   border-radius: 12px;
 }
+
+.seat-page {
+  max-width: 720px;
+}
+
+.seat-map-wrap {
+  margin: 16px 0;
+  padding: 8px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(229, 72, 77, 0.18), transparent 60%),
+    #12141b;
+  border: 1px solid #262b3a;
+  border-radius: 16px;
+}
+
+.seat-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.screen-glow {
+  fill: none;
+  stroke: #e5484d;
+  stroke-width: 14;
+  stroke-linecap: round;
+  opacity: 0.18;
+}
+
+.screen-curve {
+  fill: none;
+  stroke: #ff8a8e;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.screen-text {
+  fill: #9aa1b5;
+  font-size: 11px;
+  letter-spacing: 6px;
+  text-anchor: middle;
+}
+
+.row-letter {
+  fill: #6b7390;
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.seat3d {
+  cursor: pointer;
+  outline: none;
+}
+
+.seat3d.booked {
+  cursor: not-allowed;
+}
+
+.seat-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.12s;
+}
+
+.seat3d:not(.booked):hover .seat-body {
+  transform: scale(1.18);
+}
+
+.seat3d.selected .cushion {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.seat3d:focus-visible .cushion {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+/* Legend colors, to match the new seats */
+.seat-sample {
+  background: linear-gradient(#7384b3, #46537a);
+  border: none;
+}
+
+.seat-sample.premium {
+  background: linear-gradient(#f3cd6a, #c28f1d);
+}
+
+.seat-sample.selected {
+  background: linear-gradient(#ff7a7e, #e5484d);
+}
+
+.seat-sample.booked {
+  background: #202533;
+}
