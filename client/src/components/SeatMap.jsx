@@ -112,7 +112,7 @@ export default function SeatMap({ seats, selected, onToggle, seatLabel, seatPric
                     }}
                   >
                     <title>{description}</title>
-                    <g className="seat-body">
+                    <g className="seat-body" style={{ animationDelay: `${rowIndex * 70 + i * 14}ms` }}>
                       <ellipse cx="0" cy="13" rx="12" ry="3" fill="#000" opacity="0.35" />
                       <rect x="-14" y="-8" width="5" height="17" rx="2.5" fill={`url(#back-${state})`} />
                       <rect x="9" y="-8" width="5" height="17" rx="2.5" fill={`url(#back-${state})`} />
