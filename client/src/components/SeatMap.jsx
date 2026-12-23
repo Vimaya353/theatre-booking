@@ -14,11 +14,13 @@ const PALETTE = {
   premium: { top: "#f3cd6a", bottom: "#c28f1d", backTop: "#9a7116", backBottom: "#745310" },
   selected: { top: "#ff7a7e", bottom: "#e5484d", backTop: "#b8303a", backBottom: "#8c2229" },
   booked: { top: "#2b3042", bottom: "#202533", backTop: "#1a1e2a", backBottom: "#141720" },
+  held: { top: "#8a6a3a", bottom: "#5e4524", backTop: "#4a361c", backBottom: "#33250f" },
 };
 
 function seatState(seat, isSelected) {
   if (seat.booked) return "booked";
   if (isSelected) return "selected";
+  if (seat.held_by_other) return "held";
   return seat.seat_type === "premium" ? "premium" : "available";
 }
 
@@ -84,8 +86,11 @@ export default function SeatMap({ seats, selected, onToggle, seatLabel, seatPric
                 const isSelected = selected.includes(seat.id);
                 const state = seatState(seat, isSelected);
                 const label = seatLabel(seat);
+                const unavailable = seat.booked || seat.held_by_other;
                 const description = seat.booked
                   ? `${label} (booked)`
+                  : seat.held_by_other
+                  ? `${label} (held by someone else)`
                   : `${label} · Rs. ${seatPrice(seat)}`;
 
                 return (
@@ -94,10 +99,10 @@ export default function SeatMap({ seats, selected, onToggle, seatLabel, seatPric
                     transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-degrees).toFixed(1)})`}
                     className={`seat3d ${state}`}
                     role="button"
-                    tabIndex={seat.booked ? -1 : 0}
+                    tabIndex={unavailable ? -1 : 0}
                     aria-label={description}
                     aria-pressed={isSelected}
-                    aria-disabled={seat.booked}
+                    aria-disabled={unavailable}
                     onClick={() => onToggle(seat)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {

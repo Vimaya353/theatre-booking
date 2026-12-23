@@ -56,3 +56,12 @@ CREATE TABLE IF NOT EXISTS booking_seats (
   seat_id INTEGER NOT NULL REFERENCES seats(id) ON DELETE CASCADE,
   UNIQUE (showtime_id, seat_id)
 );
+
+CREATE TABLE IF NOT EXISTS seat_holds (
+  id SERIAL PRIMARY KEY,
+  showtime_id INTEGER NOT NULL REFERENCES showtimes(id) ON DELETE CASCADE,
+  seat_id INTEGER NOT NULL REFERENCES seats(id) ON DELETE CASCADE,
+  hold_token TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  UNIQUE (showtime_id, seat_id)
+);

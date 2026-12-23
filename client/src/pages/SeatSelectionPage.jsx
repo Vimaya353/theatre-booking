@@ -1,9 +1,21 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { getShowtime, getSeats, createBooking } from "../api.js";
+import {
+  getShowtime,
+  getSeats,
+  holdSeat,
+  releaseSeat,
+  createBooking,
+} from "../api.js";
 import SeatMap from "../components/SeatMap.jsx";
 
 const MAX_SEATS = 8;
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
 
 export default function SeatSelectionPage() {
   const { id } = useParams();
@@ -11,42 +23,95 @@ export default function SeatSelectionPage() {
 
   const [showtime, setShowtime] = useState(null);
   const [seats, setSeats] = useState([]);
-  const [selected, setSelected] = useState([]); // list of seat ids
+  const [secondsLeft, setSecondsLeft] = useState(0);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const hadHolds = useRef(false);
 
-  useEffect(() => {
-    Promise.all([getShowtime(id), getSeats(id)])
-      .then(([showtimeData, seatList]) => {
-        setShowtime(showtimeData);
-        setSeats(seatList);
-      })
-      .catch((err) => setError(err.message));
+  // Ask the server for the latest seats (and how long my holds have left)
+  const loadSeats = useCallback(async () => {
+    try {
+      const list = await getSeats(id);
+      setSeats(list);
+      const mine = list.filter((s) => s.held_by_me);
+      if (mine.length > 0) {
+        hadHolds.current = true;
+        setSecondsLeft(
+          Math.floor(Math.max(...mine.map((s) => Number(s.my_seconds_left))))
+        );
+      } else {
+        if (hadHolds.current) {
+          setError("Your seat hold expired. Please choose your seats again.");
+          hadHolds.current = false;
+        }
+        setSecondsLeft(0);
+      }
+    } catch {
+      // ignore network hiccups; the next refresh will try again
+    }
   }, [id]);
+
+  // First load
+  useEffect(() => {
+    getShowtime(id)
+      .then(setShowtime)
+      .catch((err) => setError(err.message));
+    loadSeats();
+  }, [id, loadSeats]);
+
+  // Refresh seats every 5 seconds to see other people's holds
+  useEffect(() => {
+    const timer = setInterval(loadSeats, 5000);
+    return () => clearInterval(timer);
+  }, [loadSeats]);
+
+  // Countdown every second
+  useEffect(() => {
+    const timer = setInterval(
+      () => setSecondsLeft((s) => (s > 0 ? s - 1 : 0)),
+      1000
+    );
+    return () => clearInterval(timer);
+  }, []);
+
+  // When the countdown reaches zero, check with the server
+  useEffect(() => {
+    if (secondsLeft === 0 && hadHolds.current) loadSeats();
+  }, [secondsLeft, loadSeats]);
 
   if (!showtime) {
     return error ? <p className="error">{error}</p> : <p>Loading...</p>;
   }
 
   const seatLabel = (seat) => `${seat.row_label}${seat.seat_number}`;
-
   const seatPrice = (seat) =>
     Number(showtime.price) +
     (seat.seat_type === "premium" ? Number(showtime.premium_extra) : 0);
 
-  const selectedSeats = seats.filter((s) => selected.includes(s.id));
+  const selectedSeats = seats.filter((s) => s.held_by_me);
+  const selectedIds = selectedSeats.map((s) => s.id);
   const total = selectedSeats.reduce((sum, s) => sum + seatPrice(s), 0);
 
-  function toggleSeat(seat) {
-    if (seat.booked) return;
+  async function toggleSeat(seat) {
+    if (seat.booked || seat.held_by_other) return;
     setError("");
-    setSelected((prev) => {
-      if (prev.includes(seat.id)) return prev.filter((x) => x !== seat.id);
-      if (prev.length >= MAX_SEATS) return prev;
-      return [...prev, seat.id];
-    });
+    try {
+      if (seat.held_by_me) {
+        if (selectedSeats.length === 1) hadHolds.current = false;
+        await releaseSeat(showtime.id, seat.id);
+      } else {
+        if (selectedSeats.length >= MAX_SEATS) {
+          setError(`You can choose up to ${MAX_SEATS} seats.`);
+          return;
+        }
+        await holdSeat(showtime.id, seat.id);
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+    loadSeats();
   }
 
   async function handleSubmit(e) {
@@ -56,18 +121,17 @@ export default function SeatSelectionPage() {
     try {
       const booking = await createBooking({
         showtimeId: showtime.id,
-        seatIds: selected,
+        seatIds: selectedIds,
         name,
         email,
       });
+      hadHolds.current = false;
       navigate("/confirmation", {
         state: { booking, showtime, seatLabels: selectedSeats.map(seatLabel) },
       });
     } catch (err) {
       setError(err.message);
-      setSelected([]);
-      // Reload seats so the ones that were just taken show as booked
-      getSeats(id).then(setSeats).catch(() => {});
+      loadSeats();
     } finally {
       setSubmitting(false);
     }
@@ -92,7 +156,7 @@ export default function SeatSelectionPage() {
 
       <SeatMap
         seats={seats}
-        selected={selected}
+        selected={selectedIds}
         onToggle={toggleSeat}
         seatLabel={seatLabel}
         seatPrice={seatPrice}
@@ -101,7 +165,8 @@ export default function SeatSelectionPage() {
       <div className="legend">
         <span><i className="seat-sample" /> Available</span>
         <span><i className="seat-sample premium" /> Premium (+Rs. {showtime.premium_extra})</span>
-        <span><i className="seat-sample selected" /> Selected</span>
+        <span><i className="seat-sample selected" /> Yours</span>
+        <span><i className="seat-sample held" /> Held by someone</span>
         <span><i className="seat-sample booked" /> Booked</span>
       </div>
 
@@ -111,6 +176,9 @@ export default function SeatSelectionPage() {
           <p className="meta">Click seats to select them (up to {MAX_SEATS}).</p>
         ) : (
           <>
+            <p className="hold-timer">
+              ⏱ Seats held for you: <strong>{formatTime(secondsLeft)}</strong>
+            </p>
             <p>Seats: <strong>{selectedSeats.map(seatLabel).join(", ")}</strong></p>
             <p>Total: <strong>Rs. {total}</strong></p>
             <div className="booking-form">

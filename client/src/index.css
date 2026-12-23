@@ -363,3 +363,16 @@ button:disabled {
 .seat-sample.booked {
   background: #202533;
 }
+
+.seat3d.held {
+  cursor: not-allowed;
+}
+
+.seat-sample.held {
+  background: linear-gradient(#8a6a3a, #5e4524);
+}
+
+.hold-timer {
+  margin: 0 0 8px;
+  color: #f3cd6a;
+}
