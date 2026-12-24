@@ -108,7 +108,6 @@ cd theatre-booking
 **2. Backend:** create `server/.env`:
 
 ```
-DATABASE_URL=postgresql://neondb_owner:npg_eubJUEty45Vp@ep-shy-feather-bnq2dmpz-pooler.c-10.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 PORT=5000
 ```
 
